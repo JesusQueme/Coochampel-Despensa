@@ -23,6 +23,7 @@ export default function Login() {
         <div className="logo">
           <h1>Coochampel R.L.</h1>
           <p>Unidos en la Diversidad</p>
+           <p>Despensa Cooperativista</p>
         </div>
         <h2>Iniciar Sesión</h2>
         {error && <div className="error">{error}</div>}
@@ -35,7 +36,7 @@ export default function Login() {
             <label>Contraseña</label>
             <input type="password" value={contraseña} onChange={(e) => setContraseña(e.target.value)} required />
           </div>
-          <button type="submit">Entrar al Sistema</button>
+          <button type="submit">Entrar</button>
         </form>
       </div>
       <style>{`
