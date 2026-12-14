@@ -52,7 +52,7 @@ export default function Ingresos() {
       id_usuario: perfil.id,
       id_producto: Number(form.id_producto),
       cantidad: cant,
-      notificado: esAdmin
+      notificado: false
     }])
 
     // Actualizar stock
@@ -79,7 +79,7 @@ export default function Ingresos() {
 
       {!esAdmin && (
         <div className="notificacion">
-          📋 Al registrar el ingreso, el administrador será notificado.
+           Al registrar el ingreso, el administrador será notificado.
         </div>
       )}
 

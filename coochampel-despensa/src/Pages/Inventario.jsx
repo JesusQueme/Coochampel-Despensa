@@ -11,10 +11,11 @@ export default function Inventario() {
   const [buscar, setBuscar] = useState('')
   const [catFiltro, setCatFiltro] = useState('')
   const [codigoFiltro, setCodigoFiltro] = useState('')
+  const [filtroEstado, setFiltroEstado] = useState('activo') // ✅ Nuevo filtro
   const [modalAgregar, setModalAgregar] = useState(false)
   const [nuevo, setNuevo] = useState({
     codigo: '', nombre: '', id_categoria: '', precio_compra: '',
-    precio_venta: '', stock: '', fecha_caducidad: '', id_proveedor: ''
+    precio_venta: '', stock: '', fecha_caducidad: '', id_proveedor: null
   })
 
   useEffect(() => {
@@ -24,12 +25,17 @@ export default function Inventario() {
       if (data) setCategorias(data)
     }
     cargarCats()
-  }, [])
+  }, [filtroEstado]) // ✅ Recarga cuando cambie el filtro
 
   const cargarDatos = async () => {
     let consulta = supabase.from('productos').select(`
       *, categorias(nombre), proveedores(nombre)
-    `).eq('estado', 'activo')
+    `)
+    
+    // ✅ Filtrar por estado
+    if (filtroEstado !== 'todos') {
+      consulta = consulta.eq('estado', filtroEstado)
+    }
     
     if (buscar) consulta = consulta.ilike('nombre', `%${buscar}%`)
     if (catFiltro) consulta = consulta.eq('id_categoria', catFiltro)
@@ -42,23 +48,43 @@ export default function Inventario() {
   const guardarProducto = async (e) => {
     e.preventDefault()
     if (!esAdmin) return
-    const { error } = await supabase.from('productos').insert([{
+    
+    const datosProducto = {
       ...nuevo,
       id_categoria: Number(nuevo.id_categoria),
+      id_proveedor: nuevo.id_proveedor ? Number(nuevo.id_proveedor) : null,
       precio_compra: Number(nuevo.precio_compra),
       precio_venta: Number(nuevo.precio_venta),
       stock: Number(nuevo.stock)
-    }])
+    }
+    
+    const { error } = await supabase
+      .from('productos')
+      .insert([datosProducto])
+    
     if (!error) {
-      setNuevo({ codigo:'', nombre:'', id_categoria:'', precio_compra:'', precio_venta:'', stock:'', fecha_caducidad:'', id_proveedor:'' })
+      setNuevo({ 
+        codigo:'', nombre:'', id_categoria:'', precio_compra:'', 
+        precio_venta:'', stock:'', fecha_caducidad:'', id_proveedor: null 
+      })
       setModalAgregar(false)
       cargarDatos()
-    } else alert('Error al guardar')
+    } else {
+      console.error('Error completo:', error)
+      alert('Error al guardar: ' + error.message)
+    }
   }
 
   const desactivar = async (id) => {
     if (!esAdmin || !confirm('¿Marcar como inactivo?')) return
     await supabase.from('productos').update({ estado: 'inactivo' }).eq('id', id)
+    cargarDatos()
+  }
+
+  // ✅ Función para reactivar
+  const reactivar = async (id) => {
+    if (!esAdmin || !confirm('¿Marcar como activo?')) return
+    await supabase.from('productos').update({ estado: 'activo' }).eq('id', id)
     cargarDatos()
   }
 
@@ -73,6 +99,14 @@ export default function Inventario() {
           {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
         <input placeholder="Código" value={codigoFiltro} onChange={(e) => setCodigoFiltro(e.target.value)} />
+        
+        {/* ✅ Filtro de estado */}
+        <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}>
+          <option value="activo">Solo Activos</option>
+          <option value="inactivo">Solo Inactivos</option>
+          <option value="todos">Ver Todos</option>
+        </select>
+        
         <button onClick={cargarDatos}>Buscar</button>
         {esAdmin && <button className="verde" onClick={() => setModalAgregar(true)}>Agregar Producto</button>}
       </div>
@@ -81,6 +115,7 @@ export default function Inventario() {
         <thead>
           <tr>
             <th>Código</th><th>Nombre</th><th>Categoría</th><th>Precio Compra</th><th>Precio Venta</th><th>Stock</th><th>Vencimiento</th>
+            <th>Estado</th> {/* ✅ Nueva columna */}
             {esAdmin && <th>Acciones</th>}
           </tr>
         </thead>
@@ -92,9 +127,26 @@ export default function Inventario() {
               <td>{p.categorias?.nombre || '—'}</td>
               <td>Q{Number(p.precio_compra).toFixed(2)}</td>
               <td>Q{Number(p.precio_venta).toFixed(2)}</td>
-              <td className={p.stock <= p.stock_minimo ? 'bajo-stock' : ''}>{p.stock}</td>
+              <td className={p.stock <= (p.stock_minimo || 5) ? 'bajo-stock' : ''}>{p.stock}</td>
               <td>{p.fecha_caducidad || '—'}</td>
-              {esAdmin && <td><button className="rojo" onClick={() => desactivar(p.id)}>Inactivar</button></td>}
+              
+              {/* ✅ Columna de Estado */}
+              <td style={{ fontWeight: 'bold' }}>
+                {p.estado === 'activo' 
+                  ? <span style={{ color: '#198754' }}> Activo</span>
+                  : <span style={{ color: '#dc3545' }}> Inactivo</span>
+                }
+              </td>
+              
+              {/* ✅ Botón cambia según el estado */}
+              {esAdmin && (
+                <td>
+                  {p.estado === 'activo' 
+                    ? <button className="rojo" onClick={() => desactivar(p.id)}>Inactivar</button>
+                    : <button className="verde" onClick={() => reactivar(p.id)}>Reactivar</button>
+                  }
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
