@@ -7,6 +7,7 @@ import Ingresos from './Pages/Ingresos.jsx';
 import Proveedores from './Pages/Proveedores.jsx';
 import Reportes from './Pages/Reportes.jsx';
 import Ganancias from './Pages/Ganancias.jsx';
+import Categorias from './Pages/Categorias.jsx'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 // ✅ Componente separado — useAuth solo aquí
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/inventario" element={
           <RutaProtegida><Inventario /></RutaProtegida>
         } />
+        <Route path="/categorias" element={<RutaProtegida><Categorias /></RutaProtegida>} />
         <Route path="/ventas" element={
           <RutaProtegida><Ventas /></RutaProtegida>
         } />

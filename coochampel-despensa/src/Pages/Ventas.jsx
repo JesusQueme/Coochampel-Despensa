@@ -58,7 +58,7 @@ export default function Ventas() {
       }])
       await supabase.from('productos').update({ stock: item.stock - item.cantidad }).eq('id', item.id)
     }
-    setMensaje('✅ Venta registrada')
+    setMensaje(' Venta registrada')
     setCarrito([])
     setBuscar('')
     setTimeout(() => setMensaje(''), 3000)

@@ -19,9 +19,13 @@ export default function Layout({ children }) {
           <Link to="/inventario" className={ubicacion.pathname === '/inventario' ? 'activo' : ''}>Inventario</Link>
           <Link to="/ventas" className={ubicacion.pathname === '/ventas' ? 'activo' : ''}>Punto de Venta</Link>
           
+          {/* ✅ Ingresos de Mercadería — visible para TODOS (cajeras y admin) */}
+          <Link to="/ingresos" className={ubicacion.pathname === '/ingresos' ? 'activo' : ''}>Ingresos de Mercadería</Link>
+          
+          {/* ✅ Solo el administrador ve estos */}
           {esAdmin && (
             <>
-              <Link to="/ingresos" className={ubicacion.pathname === '/ingresos' ? 'activo' : ''}>Ingresos de Mercadería</Link>
+              <Link to="/categorias" className={ubicacion.pathname === '/categorias' ? 'activo' : ''}>Categorías</Link>
               <Link to="/proveedores" className={ubicacion.pathname === '/proveedores' ? 'activo' : ''}>Proveedores</Link>
               <Link to="/reportes" className={ubicacion.pathname === '/reportes' ? 'activo' : ''}>Reportes</Link>
               <Link to="/ganancias" className={ubicacion.pathname === '/ganancias' ? 'activo' : ''}>Ganancias</Link>
