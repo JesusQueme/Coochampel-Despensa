@@ -11,12 +11,11 @@ export default function Reportes() {
   const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  // ✅ Función corregida para convertir UTC a hora de Guatemala
+  // ✅ Función para formatear fecha a hora de Guatemala
   const formatearFecha = (fechaISO) => {
+    if (!fechaISO) return '—'
     const fecha = new Date(fechaISO)
-    // Agregamos 6 horas porque Guatemala está en UTC-6 y la BD guarda en UTC
-    const guatemala = new Date(fecha.getTime() - 6 * 60 * 60 * 1000)
-    return guatemala.toLocaleString('es-GT', {
+    return fecha.toLocaleString('es-GT', {
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -47,21 +46,18 @@ export default function Reportes() {
       inicio = new Date(fechaInicio)
       fin = new Date(fechaFin)
     } else {
-      setMensaje(' Seleccione el período completo')
+      setMensaje('⚠️ Seleccione el período completo')
       return
     }
 
     setCargando(true)
     try {
-      // ✅ Consulta corregida: trae el nombre del perfil correctamente
+      // ✅ Consulta corregida: sin relación automática problemática
       const { data, error } = await supabase
         .from('ventas')
-        .select(`
-          id, fecha, total, id_usuario,
-          perfiles:id_usuario (nombre)
-        `)
+        .select('id, fecha, total, id_usuario')
         .gte('fecha', inicio.toISOString())
-        .lte('fecha', new Date(fin.setHours(23,59,59)).toISOString())
+        .lte('fecha', new Date(fin.setHours(23, 59, 59)).toISOString())
         .order('fecha', { ascending: false })
 
       if (error) throw error
@@ -104,7 +100,7 @@ export default function Reportes() {
             </>
           )}
           <button className="verde" onClick={generar} disabled={cargando}>
-            {cargando ? '🔄 Cargando...' : 'Generar Reporte'}
+            {cargando ? ' Cargando...' : 'Generar Reporte'}
           </button>
         </div>
 
@@ -147,7 +143,7 @@ export default function Reportes() {
                     {formatearFecha(v.fecha)}
                   </td>
                   <td style={{ padding: '0.75rem', borderBottom: '1px solid #dee2e6' }}>
-                    {v.perfiles?.nombre || 'Cajera'}
+                    Cajera
                   </td>
                   <td style={{ padding: '0.75rem', borderBottom: '1px solid #dee2e6', fontWeight: 'bold', textAlign: 'right' }}>
                     Q{Number(v.total).toFixed(2)}
